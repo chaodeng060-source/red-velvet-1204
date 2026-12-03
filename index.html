@@ -916,6 +916,13 @@ body::before {
 @keyframes wishDimming { 0%, 100% { opacity: 0; } 32% { opacity: .32; } }
 .shake-option { margin: 3px auto 0; }
 #shakeBtn[hidden], #micBtn[hidden], #cardBtn[hidden] { display: none; }
+.bgm-btn {
+  position: fixed; left: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 60;
+  width: 38px; height: 38px; border-radius: 50%; border: 1px solid rgba(198,156,90,.6);
+  background: rgba(62,9,20,.72); color: #efd6ad; font-size: 18px; line-height: 1;
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); cursor: pointer;
+}
+.bgm-btn.off { opacity: .45; text-decoration: line-through; }
 .keepsake { width: min(100%, 285px); margin: 16px auto 0; }
 .keepsake img {
   display: block; width: min(100%, 235px); height: auto; margin: 12px auto 0;
@@ -1254,8 +1261,73 @@ body::before {
     } catch { return null; }
   }
 
+  // 背景音乐：现场合成的轻柔八音盒琶音（C–Am–F–G），不用外部音频、没有版权问题。
+  // 第一次点屏幕才开始（浏览器不许自动出声）；生日歌和麦克风在场时自动压低。
+  let bgm = null, bgmMuted = false, bgmDucks = 0;
+  const BGM_LEVEL = .15;
+  const BGM_CHORDS = [[60, 64, 67, 72], [57, 60, 64, 69], [53, 57, 60, 65], [55, 59, 62, 67]];
+  const BGM_PATTERN = [0, 1, 2, 3, 2, 1, 2, 1];
+  function bgmTarget() { return bgmMuted || bgmDucks > 0 ? 0.0001 : BGM_LEVEL; }
+  function bgmFade(seconds) {
+    if (!bgm) return;
+    const t = bgm.ctx.currentTime;
+    bgm.bus.gain.cancelScheduledValues(t);
+    bgm.bus.gain.setValueAtTime(Math.max(bgm.bus.gain.value, 0.0001), t);
+    bgm.bus.gain.exponentialRampToValueAtTime(bgmTarget(), t + seconds);
+  }
+  function bgmDuck(on) { bgmDucks = Math.max(0, bgmDucks + (on ? 1 : -1)); bgmFade(on ? .6 : 2.5); }
+  function startBgm() {
+    const ctx = unlockAudio();
+    if (!ctx || bgm) return;
+    const bus = ctx.createGain();
+    bus.gain.value = 0.0001;
+    bus.connect(ctx.destination);
+    bgm = { ctx, bus };
+    bgmFade(4);
+    const step = .48;
+    let next = ctx.currentTime + .15, i = 0;
+    const note = (midi, at, volume, length) => {
+      const tone = ctx.createOscillator(), env = ctx.createGain();
+      tone.type = 'sine';
+      tone.frequency.value = 440 * 2 ** ((midi - 69) / 12);
+      env.gain.setValueAtTime(.0001, at);
+      env.gain.exponentialRampToValueAtTime(volume, at + .03);
+      env.gain.exponentialRampToValueAtTime(.0001, at + length);
+      tone.connect(env); env.connect(bus);
+      tone.start(at); tone.stop(at + length + .05);
+    };
+    const schedule = () => {
+      if (ctx.state === 'closed') return clearInterval(bgm.timer);
+      while (next < ctx.currentTime + .8) {
+        const chord = BGM_CHORDS[Math.floor(i / 8) % BGM_CHORDS.length];
+        note(chord[BGM_PATTERN[i % 8]] + 12, next, .22, 1.8);
+        if (i % 8 === 0) note(chord[0] - 12, next, .16, step * 8);
+        next += step; i++;
+      }
+    };
+    schedule();
+    bgm.timer = setInterval(schedule, 250);
+  }
+  const bgmBtn = document.createElement('button');
+  bgmBtn.type = 'button';
+  bgmBtn.className = 'bgm-btn';
+  bgmBtn.setAttribute('aria-label', '背景音乐开关');
+  bgmBtn.textContent = '♪';
+  document.body.appendChild(bgmBtn);
+  bgmBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (!bgm) { bgmMuted = false; startBgm(); }
+    else { bgmMuted = !bgmMuted; bgmFade(.8); }
+    bgmBtn.classList.toggle('off', bgmMuted);
+  });
+  document.addEventListener('pointerdown', (e) => {
+    if (e.target !== bgmBtn) startBgm();
+  }, { once: true, capture: true });
+
   function playBirthday(ctx) {
     if (!ctx || ctx.state !== 'running') return;
+    bgmDuck(true);
+    setTimeout(() => bgmDuck(false), 11000);
     const melody = [
       [67,.5], [67,.5], [69,1], [67,1], [72,1], [71,2],
       [67,.5], [67,.5], [69,1], [67,1], [74,1], [72,2],
@@ -1331,6 +1403,7 @@ body::before {
   });
   function stopMic() {
     if (!mic) return;
+    bgmDuck(false);
     mic.stream?.getTracks().forEach((track) => track.stop());
     mic.source?.disconnect();
     mic = null;
@@ -1353,6 +1426,7 @@ body::before {
     if (!ctx) return micUnavailable();
     const capture = { stream: null, source: null };
     mic = capture;
+    bgmDuck(true); // 别让音乐被麦克风收进去，影响吹气判断
     try {
       // 关掉降噪和自动增益：手机会把「呼——」当噪音滤掉
       capture.stream = await navigator.mediaDevices.getUserMedia({
