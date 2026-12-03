@@ -1276,7 +1276,7 @@ body::before {
     bgm.bus.gain.setValueAtTime(Math.max(bgm.bus.gain.value, 0.0001), t);
     bgm.bus.gain.exponentialRampToValueAtTime(bgmTarget(), t + seconds);
   }
-  function bgmDuck(on) { bgmDucks = Math.max(0, bgmDucks + (on ? 1 : -1)); bgmFade(on ? .6 : 2.5); }
+  function bgmDuck(on) { bgmDucks = Math.max(0, bgmDucks + (on ? 1 : -1)); bgmFade(on ? .6 : 1); }
   function startBgm() {
     const ctx = unlockAudio();
     if (!ctx || bgm) return;
@@ -1330,7 +1330,8 @@ body::before {
   function playBirthday(ctx) {
     if (!ctx || ctx.state !== 'running') return;
     bgmDuck(true);
-    setTimeout(() => bgmDuck(false), 11000);
+    // 生日歌 25.5 拍 × 0.35 秒 ≈ 8.9 秒 + 最后一个音 0.8 秒；最后一个音一落就接回来
+    setTimeout(() => bgmDuck(false), 9300);
     const melody = [
       [67,.5], [67,.5], [69,1], [67,1], [72,1], [71,2],
       [67,.5], [67,.5], [69,1], [67,1], [74,1], [72,2],
