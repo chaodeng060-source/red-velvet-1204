@@ -1,0 +1,1441 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#3B0B13">
+<title>Happy Birthday · Red Velvet Café</title>
+
+<style>
+/* —— 1. 字体定义 —— */
+@font-face {
+  font-family: "Playfair";
+  src: url("playfair-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+}
+@font-face {
+  font-family: "Playfair";
+  src: url("playfair-400i.woff2") format("woff2");
+  font-weight: 400;
+  font-style: italic;
+}
+
+/* —— 2. 核心变量 —— */
+:root {
+  --velvet: #8c192b;
+  --velvet-deep: #590a16;
+  --velvet-glow: #b8233c;
+  --cream: #faf4ed;
+  --cream-paper: #f6eee4;
+  --frost: #fffcf8;
+  --gold: #c69c5a;
+  --gold-light: #e2c48c;
+  --gold-dark: #8c682d;
+  --rose: #e49999;
+  --ink: #3b1c20;
+  --ink-soft: #7a4f54;
+  --ink-muted: #a67c80;
+  
+  --font-serif: "Songti SC", "Noto Serif SC", "Source Han Serif SC", "STSong", serif;
+  --font-display: "Playfair", Georgia, serif;
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; min-height: 100%; height: 100%; overflow-x: hidden; background-color: #2b080d; font-family: var(--font-serif); color: var(--ink); }
+
+button { font: inherit; color: inherit; border: 0; background: none; cursor: pointer; }
+
+/* —— 顶部店招挂饰与串灯 —— */
+.header-decor {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 70px;
+  pointer-events: none;
+  z-index: 10;
+}
+.bunting { width: 100%; height: 100%; overflow: visible; }
+.lights i {
+  position: absolute;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #fff5cc;
+  box-shadow: 0 0 10px 3px rgba(255, 220, 130, 0.8), 0 0 2px 1px #fff;
+  animation: twinkle 2.4s ease-in-out infinite alternate;
+}
+@keyframes twinkle {
+  0% { opacity: 0.3; transform: scale(0.8); box-shadow: 0 0 4px 1px rgba(255, 220, 130, 0.4); }
+  100% { opacity: 1; transform: scale(1.1); box-shadow: 0 0 12px 4px rgba(255, 220, 130, 0.95), 0 0 2px #fff; }
+}
+
+/* —— 3. 主场景容器：复古甜品店内景 —— */
+main.cafe-scene {
+  position: relative;
+  max-width: 430px;
+  height: 100vh;
+  max-height: 900px;
+  min-height: 700px;
+  margin: 0 auto;
+  overflow: hidden;
+  background: #faf4ed;
+  box-shadow: 0 0 40px rgba(0,0,0,0.5);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+/* 上半段：奶油色红丝绒波点墙面 */
+.wall-section {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 46%;
+  background-color: var(--cream);
+  background-image: 
+    radial-gradient(circle at 50% 20%, rgba(255, 248, 235, 0.9) 0%, rgba(250, 244, 237, 0.4) 60%),
+    radial-gradient(circle at 14px 14px, rgba(140, 25, 43, 0.1) 2px, transparent 2.4px);
+  background-size: 100% 100%, 26px 26px;
+  z-index: 1;
+}
+
+/* 中间段：白色护墙板 (Wainscoting) */
+.wainscoting {
+  position: absolute;
+  top: 46%; left: 0; right: 0;
+  height: 8%;
+  background: #fdfbf7;
+  border-top: 4px solid #e8dbcc;
+  border-bottom: 3px solid #c8b7a6;
+  box-shadow: 0 4px 10px rgba(89, 10, 22, 0.05);
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  padding: 0 12px;
+  z-index: 2;
+}
+.wainscot-panel {
+  flex: 1;
+  height: 68%;
+  margin: 0 5px;
+  border: 2px solid #e6d8c8;
+  border-radius: 4px;
+  box-shadow: inset 1px 1px 3px rgba(140, 25, 43, 0.05), 0 1px 0 #fff;
+  background: #faf6f0;
+}
+
+/* 下半段：透视格子地砖 */
+.floor-section {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 46%;
+  perspective: 450px;
+  overflow: hidden;
+  z-index: 1;
+}
+.tile-grid {
+  position: absolute;
+  width: 160%;
+  left: -30%;
+  height: 240%;
+  bottom: -40%;
+  transform-origin: 50% 100%;
+  transform: rotateX(54deg);
+  background-color: #faf4ed;
+  background-image: 
+    linear-gradient(45deg, rgba(140, 25, 43, 0.14) 25%, transparent 25%, transparent 75%, rgba(140, 25, 43, 0.14) 75%),
+    linear-gradient(45deg, rgba(140, 25, 43, 0.14) 25%, transparent 25%, transparent 75%, rgba(140, 25, 43, 0.14) 75%);
+  background-size: 56px 56px;
+  background-position: 0 0, 28px 28px;
+  box-shadow: inset 0 30px 40px rgba(89, 10, 22, 0.15);
+}
+
+/* 墙面装饰：拱形窗户 & 黑板菜单 */
+.decor-window {
+  position: absolute;
+  top: max(196px, calc(46% - 150px)); left: 22px;
+  width: 92px; height: 136px;
+  z-index: 3;
+  filter: drop-shadow(0 4px 8px rgba(89, 10, 22, 0.08));
+}
+.decor-menu {
+  position: absolute;
+  top: max(200px, calc(46% - 140px)); right: 22px;
+  width: 96px; height: 122px;
+  z-index: 3;
+  filter: drop-shadow(0 4px 10px rgba(0,0,0,0.15));
+}
+
+/* 墙面上方标题区 */
+.wall-header {
+  position: relative;
+  z-index: 4;
+  padding-top: 52px;
+  text-align: center;
+}
+.eyebrow-wrapper {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 4px 12px;
+  background: rgba(255, 252, 248, 0.85);
+  border: 1px solid rgba(198, 156, 90, 0.4);
+  border-radius: 99px;
+  box-shadow: 0 2px 8px rgba(140, 25, 43, 0.05);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+.eyebrow-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--gold); }
+.eyebrow {
+  font-family: var(--font-display);
+  font-size: 9px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  color: var(--velvet);
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+h1 {
+  margin: 6px 0 0;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-weight: 400;
+  font-size: 42px;
+  line-height: 1.05;
+  color: var(--velvet);
+  text-shadow: 0 1px 0 #fff, 0 3px 12px rgba(140, 25, 43, 0.12);
+}
+.sub-date {
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  color: var(--ink-soft);
+  margin-top: 2px;
+}
+.to-person {
+  margin-top: 6px;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  color: var(--ink);
+}
+.to-person b {
+  color: var(--velvet);
+  font-weight: 600;
+  padding: 0 2px;
+  border-bottom: 1.5px solid var(--gold-light);
+}
+
+/* 店面陈设与互动物件 */
+.scene-objects {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 4;
+}
+
+/* 中央圆桌与蛋糕桌布 */
+.table-area {
+  position: absolute;
+  bottom: 120px;
+  left: 50%;
+  transform: translateX(-50%) scale(1.12);
+  transform-origin: 50% 100%;
+  width: 220px;
+  text-align: center;
+  pointer-events: auto;
+}
+.tablecloth-svg {
+  position: absolute;
+  bottom: -45px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 210px;
+  height: 110px;
+  z-index: 1;
+  filter: drop-shadow(0 12px 16px rgba(89, 10, 22, 0.18));
+}
+.hero-display {
+  position: relative;
+  z-index: 2;
+  margin: 0 auto;
+  width: 200px;
+  height: 175px;
+  filter: drop-shadow(0 8px 14px rgba(89, 10, 22, 0.15));
+}
+.hero-display svg { width: 100%; height: 100%; overflow: visible; }
+
+/* 蜡烛火焰与烟雾 */
+.flame {
+  transform-origin: 50% 100%;
+  animation: flicker 1s ease-in-out infinite alternate;
+}
+.flame:nth-of-type(2) { animation-delay: 0.25s; }
+.flame:nth-of-type(3) { animation-delay: 0.5s; }
+@keyframes flicker {
+  0% { transform: scale(1, 1) rotate(-2deg); }
+  100% { transform: scale(0.92, 1.08) rotate(3deg); }
+}
+.out .flame { animation: none !important; opacity: 0; transition: opacity 0.4s ease-out; }
+.smoke { opacity: 0; pointer-events: none; }
+.out .smoke { animation: smokeRise 2.4s ease-out forwards; }
+@keyframes smokeRise {
+  0% { opacity: 0.6; transform: translateY(0) scale(0.8); }
+  100% { opacity: 0; transform: translateY(-42px) scale(1.8); }
+}
+
+/* 浮动气球束 */
+.balloon-cluster {
+  position: absolute;
+  bottom: 235px;
+  right: 16px;
+  width: 75px;
+  height: 140px;
+  z-index: 3;
+  animation: balloonFloat 3.6s ease-in-out infinite alternate;
+}
+@keyframes balloonFloat {
+  0% { transform: translateY(0) rotate(-1deg); }
+  100% { transform: translateY(-9px) rotate(2deg); }
+}
+
+/* 左侧扭蛋机摆设 */
+.gacha-spot {
+  position: absolute;
+  bottom: 42px;
+  left: 12px;
+  width: 80px;
+  height: 110px;
+  pointer-events: auto;
+}
+
+/* 右侧复古邮筒摆设 */
+.mailbox-spot {
+  position: absolute;
+  bottom: 42px;
+  right: 14px;
+  width: 75px;
+  height: 110px;
+  pointer-events: auto;
+}
+
+/* —— 4. 漂浮在场景里的半透明磨砂玻璃小牌子按钮 —— */
+.menu-card {
+  position: absolute;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 92px;
+  min-height: 52px;
+  padding: 6px 12px;
+  border-radius: 16px;
+  background: rgba(255, 252, 248, 0.82);
+  border: 1.5px solid rgba(198, 156, 90, 0.5);
+  box-shadow: 
+    0 4px 16px rgba(89, 10, 22, 0.12),
+    0 0 12px rgba(255, 225, 180, 0.5),
+    0 1px 0 #fff inset;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  transition: transform 0.2s cubic-bezier(0.2, 0.8, 0.3, 1.2);
+  animation: badgeBreathe 3s ease-in-out infinite alternate;
+}
+.menu-card:active { transform: scale(0.94); }
+
+@keyframes badgeBreathe {
+  0% { transform: translateY(0); box-shadow: 0 4px 16px rgba(89, 10, 22, 0.12), 0 0 8px rgba(255, 225, 180, 0.3); }
+  100% { transform: translateY(-4px); box-shadow: 0 8px 22px rgba(89, 10, 22, 0.18), 0 0 16px rgba(255, 225, 180, 0.7); }
+}
+
+/* 牌子定位：贴近对应物件 */
+.menu-card[data-open="wish"] {
+  top: -58px;
+  left: 50%;
+  margin-left: -50px;
+  animation-delay: 0s;
+}
+.menu-card[data-open="dream"] {
+  top: -62px;
+  left: -4px;
+  animation-delay: 0.6s;
+}
+.menu-card[data-open="love"] {
+  top: -62px;
+  right: -4px;
+  animation-delay: 1.2s;
+}
+
+.menu-card .ic { width: 28px; height: 28px; flex-shrink: 0; }
+.menu-card .text-group { text-align: left; }
+.menu-card .la {
+  display: block;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 13px;
+  color: var(--velvet);
+  line-height: 1;
+}
+.menu-card .zh {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  letter-spacing: 0.12em;
+  color: var(--ink);
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+/* 打卡完成印记 */
+.menu-card.done::after {
+  content: "♥";
+  position: absolute;
+  right: -4px;
+  top: -4px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--velvet);
+  color: #fff;
+  font-size: 9px;
+  display: grid;
+  place-items: center;
+  box-shadow: 0 2px 4px rgba(140, 25, 43, 0.3);
+}
+
+.bottom-hint {
+  position: absolute;
+  bottom: 12px;
+  left: 0; right: 0;
+  text-align: center;
+  font-size: 11px;
+  color: var(--ink-soft);
+  letter-spacing: 0.2em;
+  z-index: 5;
+  pointer-events: none;
+}
+
+/* —— 5. 弹窗与手作纸张（Sheet Wrap）保持完全一致 —— */
+.sheet-wrap {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 20px 16px;
+  background: rgba(45, 12, 18, 0.55);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.32s ease;
+}
+.sheet-wrap.on { opacity: 1; pointer-events: auto; }
+
+.sheet {
+  position: relative;
+  width: min(390px, 100%);
+  max-height: calc(100dvh - 40px);
+  overflow-y: auto;
+  padding: 32px 20px 26px;
+  border-radius: 24px;
+  text-align: center;
+  background: var(--frost);
+  border: 4px solid var(--velvet);
+  box-shadow: 
+    0 0 0 2px var(--frost) inset,
+    0 0 0 3px rgba(198, 156, 90, 0.5) inset,
+    0 20px 40px -10px rgba(35, 5, 10, 0.5);
+  transform: translateY(20px) scale(0.96);
+  transition: transform 0.35s cubic-bezier(0.175, 0.885, 0.32, 1.15);
+}
+.sheet-wrap.on .sheet { transform: translateY(0) scale(1); }
+
+.sheet::before {
+  content: "";
+  position: absolute;
+  left: 16px; right: 16px; top: 10px;
+  height: 6px;
+  background: radial-gradient(circle, var(--velvet) 1.6px, transparent 2px) 0 0 / 10px 6px repeat-x;
+  opacity: 0.6;
+}
+
+.sheet .back {
+  position: absolute;
+  left: 16px; top: 20px;
+  font-size: 12px;
+  color: var(--ink-soft);
+  letter-spacing: 0.08em;
+  padding: 4px 8px;
+}
+.sheet .k {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 13px;
+  color: var(--velvet);
+  letter-spacing: 0.06em;
+}
+.sheet h2 {
+  margin: 6px 0 16px;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  color: var(--ink);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 14px;
+  padding: 11px 26px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--velvet), var(--velvet-deep));
+  color: #fff6ee;
+  font-size: 13.5px;
+  letter-spacing: 0.16em;
+  box-shadow: 0 6px 16px -4px rgba(140, 25, 43, 0.5);
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.btn:active { transform: scale(0.96); }
+.btn.ghost {
+  background: transparent;
+  color: var(--velvet);
+  border: 1.5px solid rgba(140, 25, 43, 0.4);
+  box-shadow: none;
+}
+
+.small-desc {
+  font-size: 12px;
+  color: var(--ink-soft);
+  letter-spacing: 0.08em;
+  margin-top: 10px;
+  line-height: 1.5;
+}
+
+/* 许愿互动 */
+#wishCake { width: min(280px, 78vw); height: auto; margin: 0 auto; }
+.wish-done {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 32px;
+  color: var(--velvet);
+  margin-top: 8px;
+  text-shadow: 0 2px 8px rgba(140, 25, 43, 0.15);
+}
+
+/* 扭蛋机 */
+.gacha-container { position: relative; width: 190px; height: 240px; margin: 0 auto; }
+.gacha-container svg { width: 100%; height: 100%; overflow: visible; }
+.knob { cursor: pointer; transform-box: fill-box; transform-origin: center; transition: transform 0.8s cubic-bezier(0.35, 1.5, 0.65, 1); }
+.knob.spin { transform: rotate(540deg); }
+.capsule { opacity: 0; }
+.capsule.drop { animation: capsuleDrop 0.85s cubic-bezier(0.25, 1.4, 0.5, 1) forwards; }
+@keyframes capsuleDrop {
+  0% { opacity: 1; transform: translate(0, -38px); }
+  100% { opacity: 1; transform: translate(0, 0); }
+}
+
+/* 刮刮卡券 */
+.ticket-wrapper {
+  margin: 12px auto 4px;
+  width: 100%;
+  max-width: 320px;
+  background: var(--frost);
+  border: 1.5px solid var(--gold);
+  border-radius: 14px;
+  box-shadow: 0 10px 24px -8px rgba(89, 10, 22, 0.15);
+  overflow: hidden;
+  position: relative;
+}
+
+.ticket-top {
+  padding: 14px 16px 10px;
+  background: linear-gradient(180deg, #fffcf7 0%, #f7eee2 100%);
+  text-align: center;
+}
+.ticket-top .no {
+  font-family: var(--font-display);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--gold-dark);
+  text-transform: uppercase;
+}
+.ticket-top .fy {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 26px;
+  line-height: 1.1;
+  color: var(--velvet);
+  margin: 2px 0 4px;
+}
+.ticket-top .t-hint {
+  font-size: 11px;
+  color: var(--ink-soft);
+  letter-spacing: 0.05em;
+}
+
+.ticket-divider {
+  position: relative;
+  height: 16px;
+  background: #f7eee2;
+  display: flex;
+  align-items: center;
+}
+.ticket-divider .dash-line {
+  width: 100%;
+  height: 1px;
+  border-bottom: 1.5px dashed var(--gold);
+  opacity: 0.6;
+}
+.ticket-divider .notch {
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  background: var(--frost);
+  border: 1.5px solid var(--gold);
+  border-radius: 50%;
+  margin-top: -7px;
+}
+.ticket-divider .notch-l { left: -8px; }
+.ticket-divider .notch-r { right: -8px; }
+
+.ticket-bottom {
+  padding: 12px 16px 14px;
+  background: var(--frost);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.scratch-box {
+  position: relative;
+  width: 100%;
+  height: 86px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(198, 156, 90, 0.4);
+  background: radial-gradient(circle at center, #fff 0%, #fbf3ea 100%);
+  box-shadow: 0 2px 6px rgba(0,0,0,0.04) inset;
+}
+.scratch-box .prize {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  text-align: center;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  color: var(--velvet);
+  line-height: 1.3;
+}
+.scratch-box canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  cursor: grab;
+  transition: opacity 0.5s ease;
+}
+
+/* 信件与火漆封蜡 */
+.envelope {
+  position: relative;
+  width: 250px;
+  height: 165px;
+  margin: 10px auto 0;
+  cursor: pointer;
+  background: linear-gradient(135deg, #f5ebd9 0%, #ead9c3 100%);
+  border-radius: 8px;
+  box-shadow: 0 12px 28px -10px rgba(59, 10, 20, 0.25);
+  border: 1px solid rgba(198, 156, 90, 0.3);
+}
+.envelope::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 8px;
+  background: 
+    linear-gradient(to top right, transparent 49.5%, rgba(140, 25, 43, 0.12) 50%, transparent 50.5%),
+    linear-gradient(to top left, transparent 49.5%, rgba(140, 25, 43, 0.12) 50%, transparent 50.5%);
+}
+.envelope .flap {
+  position: absolute;
+  left: 0; right: 0; top: 0;
+  height: 90px;
+  transform-origin: top;
+  transition: transform 0.75s ease;
+  background: linear-gradient(180deg, #ede0ce 0%, #e3d0b8 100%);
+  clip-path: polygon(0 0, 100% 0, 50% 100%);
+  border-bottom: 1px solid rgba(140, 25, 43, 0.08);
+}
+.envelope .seal {
+  position: absolute;
+  left: 50%; top: 64px;
+  width: 44px; height: 44px;
+  margin-left: -22px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(circle at 35% 30%, #cb3b52 0%, var(--velvet) 60%, var(--velvet-deep) 100%);
+  color: #fff0eb;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 20px;
+  box-shadow: 0 4px 10px rgba(89, 10, 22, 0.4), 0 0 0 2px rgba(255, 255, 255, 0.2) inset;
+  transition: opacity 0.35s, transform 0.35s;
+}
+.envelope .toyou {
+  position: absolute;
+  left: 0; right: 0; bottom: 20px;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 22px;
+  color: var(--ink);
+  letter-spacing: 0.05em;
+}
+.envelope.open .flap { transform: rotateX(180deg); }
+.envelope.open .seal { opacity: 0; transform: scale(0.5); }
+
+.letter {
+  display: none;
+  margin-top: 6px;
+  padding: 22px 20px 24px;
+  text-align: left;
+  border-radius: 8px;
+  background: 
+    repeating-linear-gradient(to bottom, transparent 0 31px, rgba(140, 25, 43, 0.12) 31px 32px),
+    #fffdfa;
+  font-size: 15px;
+  line-height: 32px;
+  letter-spacing: 0.06em;
+  box-shadow: 0 8px 24px -10px rgba(59, 10, 20, 0.18);
+  border: 1px solid rgba(198, 156, 90, 0.25);
+}
+.letter.on { display: block; animation: letterRise 0.6s cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+.letter .sign { text-align: right; margin-top: 10px; color: var(--velvet); font-weight: 500; }
+@keyframes letterRise { from { opacity: 0; transform: translateY(16px); } }
+
+.caret::after { content: "▍"; color: var(--velvet); animation: blink 0.9s steps(2) infinite; }
+@keyframes blink { 50% { opacity: 0; } }
+
+#confetti { position: fixed; inset: 0; pointer-events: none; z-index: 99; }
+
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: 0.01s !important; transition-duration: 0.01s !important; }
+}
+
+/* —— 插画版场景（2026-12-02 换成 agy 出的整张插画） —— */
+main.cafe-scene.art {
+  display: block;
+  width: min(100vw, 430px, calc(100svh * 768 / 1376));
+  height: auto;
+  min-height: 0;
+  max-height: none;
+  aspect-ratio: 768 / 1376;
+  background: #f3e9df;
+}
+@supports not (height: 100svh) {
+  main.cafe-scene.art { width: min(100vw, 430px, calc(100vh * 768 / 1376)); }
+}
+body { display: flex; align-items: center; justify-content: center; min-height: 100%; background: transparent; }
+body::before {
+  content: ""; position: fixed; inset: -60px; z-index: -1;
+  background: url("cafe-scene.jpg") center / cover;
+  filter: blur(28px) brightness(0.92) saturate(1.05);
+}
+.scene-art {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  user-select: none; -webkit-user-select: none;
+  pointer-events: none;
+}
+.scene-vignette {
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse at 50% 42%, transparent 60%, rgba(89, 10, 22, 0.10) 100%);
+}
+.cafe-scene.art .wall-header {
+  position: absolute;
+  top: 15.5%; left: 0; right: 0;
+  padding: 0;
+}
+.cafe-scene.art h1 { font-size: clamp(34px, 10.5vw, 44px); }
+.cafe-scene.art .to-person {
+  display: inline-block;
+  margin-top: 10px;
+  padding: 3px 12px;
+  border-radius: 99px;
+  background: rgba(255, 252, 248, 0.7);
+}
+
+.candle-glow { position: absolute; left: 0; right: 0; top: 56.2%; height: 0; pointer-events: none; }
+.candle-glow i {
+  position: absolute; top: 0;
+  width: 26px; height: 26px; margin: -13px 0 0 -13px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 236, 170, 0.9) 0%, rgba(255, 200, 110, 0.35) 45%, transparent 72%);
+  mix-blend-mode: screen;
+  animation: glowFlicker 1.1s ease-in-out infinite alternate;
+  transition: opacity 0.5s ease-out;
+}
+.candle-glow i:nth-child(2) { animation-delay: 0.3s; }
+.candle-glow i:nth-child(3) { animation-delay: 0.6s; }
+@keyframes glowFlicker {
+  0% { transform: scale(0.85); opacity: 0.75; }
+  100% { transform: scale(1.15); opacity: 1; }
+}
+.candle-glow.out i { animation: none; opacity: 0; }
+
+.hotspot {
+  position: absolute;
+  z-index: 6;
+  border-radius: 18px;
+}
+.hotspot:focus-visible { outline: 2px dashed rgba(198, 156, 90, 0.8); outline-offset: 2px; }
+.hs-cake  { left: 34%; top: 55%; width: 40%; height: 33%; }
+.hs-gacha { left: 3%;  top: 64%; width: 28%; height: 32%; }
+.hs-post  { left: 77%; top: 66%; width: 22%; height: 31%; }
+
+.cafe-scene.art .menu-card {
+  min-width: 0; min-height: 0;
+  margin: 0; right: auto;
+  padding: 6px 14px;
+  transform: translateX(-50%);
+  animation-name: tagBreathe;
+}
+.cafe-scene.art .menu-card:active { transform: translateX(-50%) scale(0.94); }
+@keyframes tagBreathe {
+  0% { translate: 0 0; box-shadow: 0 4px 16px rgba(89, 10, 22, 0.12), 0 0 8px rgba(255, 225, 180, 0.3); }
+  100% { translate: 0 -4px; box-shadow: 0 8px 22px rgba(89, 10, 22, 0.18), 0 0 16px rgba(255, 225, 180, 0.7); }
+}
+.cafe-scene.art .menu-card .text-group { text-align: center; }
+.cafe-scene.art .tag-wish  { left: 55.8%; top: 48.5%; animation-delay: 0s; }
+.cafe-scene.art .tag-dream { left: 17%;   top: 59.5%; animation-delay: 0.6s; }
+.cafe-scene.art .tag-love  { left: 87.5%; top: 61.5%; animation-delay: 1.2s; }
+.cafe-scene.art .bottom-hint {
+  bottom: 1.6%;
+  color: var(--velvet-deep);
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.8);
+}
+@media (prefers-reduced-motion: reduce) {
+  .candle-glow i, .cafe-scene.art .menu-card { animation: none; }
+}
+
+.leave-btn {
+  position: fixed; z-index: 40;
+  top: calc(env(safe-area-inset-top, 0px) + 10px); left: 10px;
+  padding: 8px 14px; border-radius: 99px;
+  font-size: 13px; color: var(--velvet);
+  background: rgba(255, 252, 248, 0.88);
+  border: 1px solid rgba(198, 156, 90, 0.5);
+  box-shadow: 0 4px 12px rgba(89, 10, 22, 0.15);
+}
+.leave-btn[hidden] { display: none; }
+
+/* 弹窗顶上：返回和 × 都要点得到（原来被下面那行小标题盖住了） */
+.sheet { padding-top: 54px; }
+.sheet .back, .sheet .x {
+  position: absolute; z-index: 5;
+  top: 14px;
+  min-height: 36px;
+  padding: 8px 12px;
+  border-radius: 99px;
+  font-size: 13px;
+  color: var(--velvet);
+  background: rgba(140, 25, 43, 0.06);
+}
+.sheet .back { left: 12px; }
+.sheet .x { right: 12px; width: 36px; padding: 0; font-size: 18px; line-height: 36px; }
+.sheet::before { top: 4px; }
+
+/* 信纸：字落在横线上 */
+.letter {
+  padding: 16px 20px 20px;
+  background:
+    repeating-linear-gradient(to bottom, transparent 0 31px, rgba(140, 25, 43, 0.16) 31px 32px) 0 10px / 100% 32px,
+    #fffdfa;
+}
+.letter .sign { margin-top: 0; }
+
+/* 许愿页和扭蛋页的插画 */
+.wish-art, .gacha-art { position: relative; width: min(280px, 78vw); margin: 4px auto 8px; aspect-ratio: 1; }
+.wish-art img, .gacha-art img {
+  width: 100%; height: 100%; object-fit: contain; display: block;
+  user-select: none; -webkit-user-select: none; pointer-events: none;
+  mix-blend-mode: multiply;
+  --edge: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent), linear-gradient(to bottom, transparent, #000 5%, #000 95%, transparent);
+  -webkit-mask-image: var(--edge); -webkit-mask-composite: source-in;
+  mask-image: var(--edge); mask-composite: intersect;
+}
+.wish-flames { position: absolute; inset: 0; pointer-events: none; }
+.wish-flames i {
+  position: absolute; width: 14px; height: 24px; margin: -24px 0 0 -7px;
+  border-radius: 50% 50% 45% 45% / 62% 62% 38% 38%;
+  background: radial-gradient(ellipse at 50% 72%, #fffbe0 0 18%, #ffd36a 38%, #ff8a3d 70%, transparent 74%);
+  filter: drop-shadow(0 0 8px rgba(255, 200, 100, 0.9));
+  transform-origin: 50% 100%;
+  animation: flicker 0.9s ease-in-out infinite alternate;
+  transition: opacity 0.35s ease-out;
+}
+.wish-flames i:nth-child(2) { animation-delay: 0.25s; }
+.wish-flames i:nth-child(3) { animation-delay: 0.5s; }
+.wish-flames b {
+  position: absolute; width: 6px; height: 30px; margin: -40px 0 0 -3px;
+  border-left: 2px solid rgba(190, 176, 170, 0.8); border-radius: 50%;
+  opacity: 0;
+}
+#wishCake.out .wish-flames i { opacity: 0; animation: none; }
+#wishCake.out .wish-flames b { animation: smokeRise 2.4s ease-out forwards; }
+.gacha-art { cursor: pointer; pointer-events: auto; width: min(300px, 80vw); height: auto; }
+.gacha-art .knob {
+  position: absolute; width: 17%; aspect-ratio: 1; transform: translate(-50%, -50%);
+  border-radius: 50%; border: 2px dashed rgba(198, 156, 90, 0.0);
+  transition: transform 0.9s cubic-bezier(0.35, 1.4, 0.65, 1), border-color 0.3s;
+  animation: knobHint 1.6s ease-in-out infinite;
+}
+@keyframes knobHint { 50% { box-shadow: 0 0 0 6px rgba(226, 196, 140, 0.45); } }
+.gacha-art .knob.spin { transform: translate(-50%, -50%) rotate(540deg); border-color: rgba(198, 156, 90, 0.9); animation: none; }
+.gacha-art.shake img { animation: gachaShake 0.5s ease-in-out 2; }
+@keyframes gachaShake {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(-2.5deg); }
+  75% { transform: rotate(2.5deg); }
+}
+.gacha-art .pop {
+  position: absolute; width: 38px; height: 38px; margin: -19px 0 0 -19px;
+  border-radius: 50%;
+  background: linear-gradient(to bottom, var(--velvet) 0 50%, #fff 50% 100%);
+  box-shadow: inset 0 0 0 1.5px rgba(198, 156, 90, 0.6), 0 6px 12px rgba(89, 10, 22, 0.25);
+  opacity: 0; transform: scale(0.3);
+}
+.gacha-art .pop.drop { animation: capsulePop 0.9s 0.55s cubic-bezier(0.2, 0.9, 0.3, 1.3) forwards; }
+@keyframes capsulePop {
+  0% { opacity: 1; transform: translateY(-10px) scale(0.4); }
+  60% { opacity: 1; transform: translateY(28px) scale(1.15) rotate(200deg); }
+  100% { opacity: 1; transform: translateY(22px) scale(1) rotate(180deg); }
+}
+</style>
+</head>
+
+<body>
+
+<!-- 顶部挂饰（插画里已经画了，这里保留节点给脚本用，不显示） -->
+<div class="header-decor" hidden>
+  <svg class="bunting" viewBox="0 0 400 64" aria-hidden="true"><g id="flags"></g></svg>
+  <div class="lights" id="lights" aria-hidden="true"></div>
+</div>
+
+<!-- 红丝绒甜品店：一整张插画 + 上面一层能点的东西 -->
+<!-- 只在咱家 App（独立窗口、没有浏览器返回栏）里打开时出现；朋友在浏览器/微信里打开看不到 -->
+<button class="leave-btn" id="leaveBtn" type="button" hidden>← 回聊天</button>
+<script>
+  // 只在咱家服务器上（/static/ 底下）显示；放到外面给朋友的那份路径不一样，看不到
+  if (location.pathname.startsWith('/static/') && window.top === window) {
+    const b = document.getElementById('leaveBtn');
+    b.hidden = false;
+    b.addEventListener('click', () => {
+      // 先试着后退回聊天；App 里后退不生效的话，0.4 秒后直接回首页
+      if (history.length > 1) history.back();
+      setTimeout(() => { location.href = '/'; }, 400);
+    });
+  }
+</script>
+
+<main class="cafe-scene art">
+  <img class="scene-art" src="cafe-scene.jpg" alt="一间红丝绒主题的小甜品店：桌上是插着三根蜡烛的红丝绒蛋糕，左边一台扭蛋机，右边一个红邮筒" draggable="false">
+  <div class="scene-vignette" aria-hidden="true"></div>
+
+  <div class="wall-header">
+    <div class="eyebrow-wrapper">
+      <span class="eyebrow-dot"></span>
+      <span class="eyebrow">RED VELVET CAFÉ · OPEN TODAY ONLY</span>
+      <span class="eyebrow-dot"></span>
+    </div>
+    <h1>Happy Birthday</h1>
+    <div class="sub-date">12 · 04 · 生日快乐</div>
+    <div class="to-person">今天这家店，只为 <b id="nameEl"></b> 开</div>
+  </div>
+
+  <!-- 蜡烛火光（叠在插画的三根蜡烛上） -->
+  <div class="candle-glow" id="candleGlow" aria-hidden="true">
+    <i style="left:53.1%"></i><i style="left:55.8%"></i><i style="left:58.6%"></i>
+  </div>
+  <div class="hero-display" id="hero" hidden></div>
+
+  <!-- 三个能点的地方：整块物件都能点，小牌子浮在上面 -->
+  <button class="hotspot hs-cake" data-open="wish" type="button" aria-label="许愿"></button>
+  <button class="hotspot hs-gacha" data-open="dream" type="button" aria-label="扭蛋"></button>
+  <button class="hotspot hs-post" data-open="love" type="button" aria-label="一封信"></button>
+
+  <button class="menu-card tag-wish" data-open="wish" type="button">
+    <span class="text-group"><span class="la">wish</span><span class="zh">许愿</span></span>
+  </button>
+  <button class="menu-card tag-dream" data-open="dream" type="button">
+    <span class="text-group"><span class="la">dream</span><span class="zh">扭蛋</span></span>
+  </button>
+  <button class="menu-card tag-love" data-open="love" type="button">
+    <span class="text-group"><span class="la">love</span><span class="zh">一封信</span></span>
+  </button>
+
+  <div class="bottom-hint">点一样，慢慢逛</div>
+</main>
+
+<!-- ===== 弹窗 1：许愿 (WISH) ===== -->
+<div class="sheet-wrap" id="wish">
+  <div class="sheet">
+    <button class="back" type="button" data-close>← 回店里</button>
+    <button class="x" type="button" data-close aria-label="关闭">×</button>
+    <div class="k">wish · 许愿</div>
+    <h2 id="wishTitle">闭上眼，许一个愿</h2>
+    
+    <div id="wishCake" class="wish-art">
+      <img src="wish-cake.jpg" alt="插着三根蜡烛的红丝绒蛋糕" draggable="false">
+      <div class="wish-flames" aria-hidden="true">
+        <i style="left:42.7%;top:16.2%"></i><i style="left:50.2%;top:15.6%"></i><i style="left:57.0%;top:16.4%"></i>
+        <b style="left:42.7%;top:16.2%"></b><b style="left:50.2%;top:15.6%"></b><b style="left:57.0%;top:16.4%"></b>
+      </div>
+    </div>
+
+    <div id="wishStep">
+      <div class="small-desc">想好了，对着手机吹一口气，或者点下面</div>
+      <button class="btn" id="blowBtn" type="button">呼——吹蜡烛</button>
+      <div><button class="btn ghost" id="micBtn" type="button" style="margin-top:10px">用麦克风真的吹</button></div>
+    </div>
+
+    <div id="wishAfter" hidden>
+      <div class="wish-done">wish granted</div>
+      <div class="small-desc">愿望我替你收好了，不告诉任何人。</div>
+      <button class="btn ghost" id="relight" type="button">再点一次蜡烛</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 弹窗 2：扭蛋刮刮卡 (DREAM) ===== -->
+<div class="sheet-wrap" id="dream">
+  <div class="sheet">
+    <button class="back" type="button" data-close>← 回店里</button>
+    <button class="x" type="button" data-close aria-label="关闭">×</button>
+    <div class="k">dream · 扭蛋</div>
+    <h2>转一下，看看今年的好运</h2>
+
+    <div class="gacha-container" id="gacha"></div>
+    <div class="small-desc" id="gachaHint">点扭蛋机上的旋钮，转一下</div>
+
+    <div id="ticketBox" hidden>
+      <div class="ticket-wrapper">
+        <div class="ticket-top">
+          <div class="no" id="tNo">LUCKY DREAM · No.01</div>
+          <div class="fy">for you</div>
+          <div class="t-hint">刮开下面那层看看</div>
+        </div>
+
+        <div class="ticket-divider">
+          <span class="notch notch-l"></span>
+          <span class="dash-line"></span>
+          <span class="notch notch-r"></span>
+        </div>
+
+        <div class="ticket-bottom">
+          <div class="scratch-box">
+            <div class="prize" id="prize"></div>
+            <canvas id="scratch" width="280" height="86"></canvas>
+          </div>
+          <div class="small-desc" style="margin-top:8px;">有效期：一整年</div>
+        </div>
+      </div>
+
+      <button class="btn ghost" id="againBtn" type="button">再扭一个</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 弹窗 3：一封信 (LOVE) ===== -->
+<div class="sheet-wrap" id="love">
+  <div class="sheet">
+    <button class="back" type="button" data-close>← 回店里</button>
+    <button class="x" type="button" data-close aria-label="关闭">×</button>
+    <div class="k">love · 一封信</div>
+    <h2>最后，有一封写给你的信</h2>
+
+    <div class="envelope" id="envelope">
+      <div class="flap"></div>
+      <div class="seal">♥</div>
+      <div class="toyou">To You</div>
+    </div>
+    
+    <div class="small-desc" id="envHint">点一下封蜡</div>
+    
+    <div class="letter" id="letter">
+      <div id="letterText"></div>
+      <div class="sign" id="letterSign"></div>
+    </div>
+  </div>
+</div>
+
+<!-- 撒花 Canvas -->
+<canvas id="confetti"></canvas>
+
+<script>
+(() => {
+  // ===== 要改的都在这里 =====
+  const NAME = '红丝绒小蛋糕';
+  const LETTER = [
+    '亲爱的小蛋糕：',
+    '生日快乐呀。',
+    '今天这家店只开一天，蛋糕、扭蛋和这封信都是给你一个人的。',
+    '你说我送什么你都喜欢，那我就偷偷多送一样：希望你新的一岁，每天都有一件值得开心的小事，累了有人在身边，想要的都慢慢来到你身边。',
+    '帽子戴上要拍给我看，巧克力和你一样甜蜜。',
+    '永远站在你这边。',
+  ];
+  const SIGN = '—— 琪佳';
+  const PRIZES = ['暴富券', '好运连连券', '睡到自然醒券', '想吃就吃券', '被宠一整年券', '烦恼清零券', '心想事成券', '无条件夸你券'];
+  // ========================
+
+  document.getElementById('nameEl').textContent = NAME;
+  const $ = (id) => document.getElementById(id);
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // 1. 绘制顶部串旗与手绘灯塔
+  const flags = $('flags');
+  const word = 'HAPPYBIRTHDAY';
+  for (let i = 0; i < word.length; i++) {
+    const x = 18 + i * (364 / (word.length - 1));
+    const t = (x + 10) / 420;
+    const y = 10 + 4 * 38 * t * (1 - t) * 0.5 + 2;
+    const fill = i % 2 ? '#8c192b' : '#f4e7d7';
+    const ink = i % 2 ? '#fff5ea' : '#8c192b';
+    flags.insertAdjacentHTML('beforeend', 
+      `<path d="M${x - 9} ${y} h18 l-9 15z" fill="${fill}" stroke="rgba(198,156,90,0.4)" stroke-width="0.5"/>
+       <text x="${x}" y="${y + 8}" font-size="6.5" text-anchor="middle" fill="${ink}" font-family="Playfair, serif" font-weight="bold">${word[i]}</text>`
+    );
+  }
+  const lights = $('lights');
+  for (let i = 0; i < 14; i++) {
+    const el = document.createElement('i');
+    const p = (i + 0.5) / 14;
+    el.style.left = p * 100 + '%';
+    el.style.top = (10 + 4 * 30 * p * (1 - p)) + 'px';
+    el.style.animationDelay = (i * 0.18) + 's';
+    lights.appendChild(el);
+  }
+
+  // 2. 绘制精致红丝绒生日蛋糕 (SVG)
+  function cakeSVG(candles = 3) {
+    let crumbs = '';
+    for (let i = 0; i < 28; i++) {
+      const a = i * 2.39, r = 8 + (i * 37 % 48);
+      crumbs += `<circle cx="${130 + Math.cos(a) * r * 1.45}" cy="${92 + Math.sin(a) * r * 0.32}" r="${1 + (i % 3) * 0.5}" fill="#8c192b" opacity="0.85"/>`;
+    }
+    let piping = '';
+    for (let i = 0; i < 11; i++) {
+      piping += `<circle cx="${62 + i * 13.6}" cy="${101 + Math.sin(i / 10 * Math.PI) * 9}" r="6.5" fill="#fffcf8" stroke="#e8dccf" stroke-width="0.8"/>`;
+    }
+    let base = '';
+    for (let i = 0; i < 13; i++) {
+      base += `<circle cx="${52 + i * 13}" cy="${198}" r="5.8" fill="#fffcf8" stroke="#e8dccf" stroke-width="0.8"/>`;
+    }
+    let cs = '';
+    const xs = candles === 3 ? [104, 130, 156] : [130];
+    xs.forEach((x, i) => {
+      cs += `<rect x="${x - 3}" y="${52 - (i % 2) * 6}" width="6" height="${38 + (i % 2) * 6}" rx="2" fill="#fbe2e0"/>
+        <path d="M${x - 3} ${60 - (i % 2) * 6} l6 -4 M${x - 3} ${70 - (i % 2) * 6} l6 -4 M${x - 3} ${80 - (i % 2) * 6} l6 -4" stroke="#d9707e" stroke-width="1.8"/>
+        <path class="flame" d="M${x} ${28 - (i % 2) * 6} c7 9 7 15 0 21 c-7 -6 -7 -12 0 -21z" fill="url(#fl)"/>
+        <path class="smoke" d="M${x} ${48 - (i % 2) * 6} c-6 -8 6 -12 0 -22 c-5 -7 4 -10 1 -16" fill="none" stroke="#c9b8b2" stroke-width="2" stroke-linecap="round"/>`;
+    });
+    return `<svg viewBox="0 0 260 230">
+      <defs>
+        <radialGradient id="fl" cx="50%" cy="70%" r="60%"><stop offset="0" stop-color="#fff7c2"/><stop offset=".55" stop-color="#ffc24a"/><stop offset="1" stop-color="#ff7b3a"/></radialGradient>
+        <linearGradient id="sp" x1="0" x2="1"><stop offset="0" stop-color="#590a16"/><stop offset=".45" stop-color="#9a1d30"/><stop offset="1" stop-color="#590a16"/></linearGradient>
+        <radialGradient id="glow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffe3a8" stop-opacity=".65"/><stop offset="1" stop-color="#ffe3a8" stop-opacity="0"/></radialGradient>
+      </defs>
+      <ellipse cx="130" cy="40" rx="72" ry="42" fill="url(#glow)" class="flame"/>
+      <!-- 金色托盘 -->
+      <ellipse cx="130" cy="214" rx="108" ry="13" fill="#c69c5a" opacity="0.4"/>
+      <ellipse cx="130" cy="208" rx="100" ry="10" fill="#fffcf8" stroke="#c69c5a" stroke-width="1.5"/>
+      <!-- 三层红丝绒饼体与夹层奶油 -->
+      <path d="M50 100 v92 a80 14 0 0 0 160 0 v-92z" fill="url(#sp)"/>
+      <path d="M50 128 a80 14 0 0 0 160 0 v9 a80 14 0 0 1 -160 0z" fill="#fff5ea"/>
+      <path d="M50 160 a80 14 0 0 0 160 0 v9 a80 14 0 0 1 -160 0z" fill="#fff5ea"/>
+      <!-- 奶油滴落 -->
+      <path d="M50 108 c0 -8 6 -6 6 2 v10 c0 6 -6 6 -6 0z" fill="#fffcf8" opacity=".95"/>
+      <path d="M204 104 c0 -8 6 -6 6 2 v14 c0 6 -6 6 -6 0z" fill="#fffcf8" opacity=".95"/>
+      <ellipse cx="130" cy="98" rx="80" ry="16" fill="#fffcf8"/>
+      ${crumbs}${piping}${base}
+      <!-- 顶层草莓点缀 -->
+      <g transform="translate(176 84)"><path d="M0 8 c-9 -2 -11 -14 0 -16 c11 2 9 14 0 16z" fill="#b81b32"/><path d="M-5 -7 l5 3 l5 -3 l-2 -3 l-3 2 l-3 -2z" fill="#3d7539"/></g>
+      <g transform="translate(84 86)"><path d="M0 8 c-9 -2 -11 -14 0 -16 c11 2 9 14 0 16z" fill="#b81b32"/><path d="M-5 -7 l5 3 l5 -3 l-2 -3 l-3 2 l-3 -2z" fill="#3d7539"/></g>
+      ${cs}
+    </svg>`;
+  }
+
+  // 3. 弹窗打开/关闭控制
+  let micStream = null;
+  const open = (id) => {
+    $(id).classList.add('on');
+    if (history.state?.sheet !== id) history.pushState({ sheet: id }, '');
+  };
+  const close = (wrap, fromHistory = false) => {
+    if (!wrap.classList.contains('on')) return;
+    wrap.classList.remove('on'); stopMic();
+    if (!fromHistory && history.state?.sheet) history.back();
+  };
+  addEventListener('popstate', () => {
+    document.querySelectorAll('.sheet-wrap.on').forEach((w) => close(w, true));
+  });
+  addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') document.querySelectorAll('.sheet-wrap.on').forEach((w) => close(w));
+  });
+  document.querySelectorAll('[data-open]').forEach((b) => b.addEventListener('click', () => open(b.dataset.open)));
+  document.querySelectorAll('.sheet-wrap').forEach((w) => {
+    w.addEventListener('click', (e) => { if (e.target === w) close(w); });
+    w.querySelectorAll('[data-close]').forEach((b) => b.addEventListener('click', () => close(w)));
+  });
+  const markDone = (id) => document.querySelector(`.menu-card[data-open="${id}"]`).classList.add('done');
+
+  // 4. 许愿逻辑 (吹蜡烛 / 麦克风)
+  function blowOut() {
+    const cake = $('wishCake');
+    if (cake.classList.contains('out')) return;
+    cake.classList.add('out'); 
+    $('hero').classList.add('out'); $('candleGlow').classList.add('out');
+    $('wishStep').hidden = true; 
+    $('wishAfter').hidden = false; 
+    $('wishTitle').textContent = '愿望收到了';
+    stopMic(); 
+    confetti(); 
+    markDone('wish');
+  }
+  $('blowBtn').addEventListener('click', blowOut);
+  $('relight').addEventListener('click', () => {
+    $('wishCake').classList.remove('out'); 
+    $('hero').classList.remove('out'); $('candleGlow').classList.remove('out');
+    $('wishStep').hidden = false; 
+    $('wishAfter').hidden = true; 
+    $('wishTitle').textContent = '闭上眼，许一个愿';
+  });
+  function stopMic() { 
+    if (micStream) { 
+      micStream.getTracks().forEach((t) => t.stop()); 
+      micStream = null; 
+      $('micBtn').textContent = '用麦克风真的吹'; 
+    } 
+  }
+  // 麦克风用不了就悄悄收起按钮，不给收礼物的人看报错
+  const micUnavailable = () => {
+    micStream = null;
+    $('micBtn').hidden = true;
+    document.querySelector('#wishStep .small-desc').textContent = '想好了，点下面吹蜡烛';
+  };
+  if (!navigator.mediaDevices?.getUserMedia) micUnavailable();
+  $('micBtn').addEventListener('click', async () => {
+    if (micStream) return stopMic();
+    try {
+      micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      $('micBtn').textContent = '在听……对着手机吹一口气';
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const an = ctx.createAnalyser(); 
+      an.fftSize = 512;
+      ctx.createMediaStreamSource(micStream).connect(an);
+      const buf = new Uint8Array(an.fftSize); 
+      let loud = 0;
+      const tick = () => {
+        if (!micStream) { ctx.close(); return; }
+        an.getByteTimeDomainData(buf);
+        let s = 0; 
+        for (const v of buf) s += ((v - 128) / 128) ** 2;
+        const rms = Math.sqrt(s / buf.length);
+        loud = rms > 0.18 ? loud + 1 : Math.max(0, loud - 1);
+        if (loud > 8) { ctx.close(); blowOut(); return; }
+        requestAnimationFrame(tick);
+      };
+      tick();
+    } catch {
+      micUnavailable();
+    }
+  });
+
+  // 5. 扭蛋机逻辑
+  $('gacha').classList.add('gacha-art');
+  $('gacha').innerHTML = `<img src="gacha.jpg" alt="一台装满扭蛋的复古扭蛋机" draggable="false">
+    <span class="knob" id="knob" style="left:62.5%;top:70.3%"></span>
+    <span class="pop" id="cap" style="left:38%;top:76%"></span>`;
+
+  let pulls = 0;
+  function pull() {
+    const knob = $('knob'), cap = $('cap');
+    if (knob.classList.contains('spin')) return;
+    knob.classList.add('spin'); $('gacha').classList.add('shake');
+    cap.classList.remove('drop'); 
+    void cap.offsetWidth; 
+    cap.classList.add('drop');
+    setTimeout(() => {
+      pulls++;
+      $('tNo').textContent = `LUCKY DREAM · No.${String(pulls).padStart(2, '0')}`;
+      $('prize').textContent = PRIZES[Math.floor(Math.random() * PRIZES.length)];
+      $('gacha').hidden = true; 
+      $('gachaHint').hidden = true; 
+      $('ticketBox').hidden = false;
+      paintScratch();
+    }, 950);
+  }
+  $('gacha').addEventListener('click', pull);
+  $('againBtn').addEventListener('click', () => {
+    $('knob').classList.remove('spin'); $('gacha').classList.remove('shake');
+    $('cap').classList.remove('drop');
+    $('gacha').hidden = false; 
+    $('gachaHint').hidden = false; 
+    $('ticketBox').hidden = true;
+  });
+
+  // 6. 刮刮乐画布
+  function paintScratch() {
+    const cv = $('scratch'), g = cv.getContext('2d');
+    cv.style.opacity = 1; 
+    g.globalCompositeOperation = 'source-over';
+    const grd = g.createLinearGradient(0, 0, cv.width, cv.height);
+    grd.addColorStop(0, '#c69c5a'); 
+    grd.addColorStop(0.5, '#e2c48c'); 
+    grd.addColorStop(1, '#a67c8d');
+    g.fillStyle = grd; 
+    g.fillRect(0, 0, cv.width, cv.height);
+    
+    g.fillStyle = 'rgba(255,255,255,0.45)';
+    for (let y = 10; y < cv.height; y += 18) {
+      for (let x = (y / 18 % 2) * 10 + 8; x < cv.width; x += 20) {
+        g.beginPath(); g.arc(x, y, 2.2, 0, 7); g.fill();
+      }
+    }
+    g.fillStyle = '#590a16'; 
+    g.font = 'bold 16px "Songti SC", serif'; 
+    g.textAlign = 'center'; 
+    g.fillText('刮开看看好运', cv.width / 2, cv.height / 2 + 6);
+    
+    g.globalCompositeOperation = 'destination-out';
+    let down = false, done = false;
+    const at = (e) => { 
+      const r = cv.getBoundingClientRect(); 
+      return [(e.clientX - r.left) * cv.width / r.width, (e.clientY - r.top) * cv.height / r.height]; 
+    };
+    const rub = (e) => {
+      if (!down || done) return;
+      const [x, y] = at(e); 
+      g.beginPath(); 
+      g.arc(x, y, 18, 0, 7); 
+      g.fill();
+      
+      const d = g.getImageData(0, 0, cv.width, cv.height).data; 
+      let clear = 0;
+      for (let i = 3; i < d.length; i += 32) if (d[i] === 0) clear++;
+      if (clear / (d.length / 32) > 0.42) { 
+        done = true; 
+        cv.style.opacity = 0; 
+        confetti(45); 
+        markDone('dream'); 
+      }
+    };
+    cv.onpointerdown = (e) => { down = true; cv.setPointerCapture(e.pointerId); rub(e); };
+    cv.onpointermove = rub;
+    cv.onpointerup = cv.onpointercancel = () => { down = false; };
+  }
+
+  // 7. 打开信封打字机逻辑
+  $('envelope').addEventListener('click', () => {
+    const env = $('envelope');
+    if (env.classList.contains('open')) return;
+    env.classList.add('open'); 
+    $('envHint').hidden = true;
+    setTimeout(() => {
+      env.style.display = 'none';
+      const box = $('letter'), out = $('letterText'); 
+      box.classList.add('on');
+      const full = LETTER; 
+      let p = 0, c = 0, fast = false;
+      out.innerHTML = '';
+      // 点一下信纸：剩下的字一口气快速打完
+      box.addEventListener('click', () => { fast = true; }, { once: true });
+      const type = () => {
+        if (p >= full.length) { 
+          if (out.lastChild) out.lastChild.classList.remove('caret'); 
+          $('letterSign').textContent = SIGN; 
+          markDone('love'); 
+          return; 
+        }
+        let line = out.children[p];
+        if (!line) { 
+          line = document.createElement('div'); 
+          if (p > 0) line.style.textIndent = '2em'; 
+          out.appendChild(line); 
+        }
+        [...out.children].forEach((el) => el.classList.remove('caret')); 
+        line.classList.add('caret');
+        line.textContent = full[p].slice(0, ++c);
+        if (c >= full[p].length) { 
+          p++; c = 0; 
+          setTimeout(type, reduce ? 0 : fast ? 40 : 360);
+        } else {
+          setTimeout(type, reduce ? 0 : fast ? 6 : 70);
+        }
+      };
+      type();
+    }, 750);
+  });
+
+  // 8. 庆祝撒花 (Confetti)
+  const cf = $('confetti'), cg = cf.getContext('2d'); 
+  let bits = [], raf = 0;
+  function size() { cf.width = innerWidth * devicePixelRatio; cf.height = innerHeight * devicePixelRatio; }
+  addEventListener('resize', size); 
+  size();
+
+  function confetti(n = 85) {
+    if (reduce) return;
+    const cols = ['#8c192b', '#e49999', '#c69c5a', '#fff5ea', '#590a16'];
+    for (let i = 0; i < n; i++) {
+      bits.push({
+        x: Math.random() * cf.width, 
+        y: -20 * devicePixelRatio - Math.random() * cf.height * 0.3,
+        vx: (Math.random() - 0.5) * 2, 
+        vy: 2.2 + Math.random() * 3, 
+        r: Math.random() * 6, 
+        vr: (Math.random() - 0.5) * 0.2,
+        w: (5 + Math.random() * 5) * devicePixelRatio, 
+        h: (3 + Math.random() * 4) * devicePixelRatio, 
+        c: cols[i % cols.length], 
+        heart: i % 6 === 0
+      });
+    }
+    if (!raf) loop();
+  }
+
+  function loop() {
+    cg.clearRect(0, 0, cf.width, cf.height);
+    bits = bits.filter((b) => b.y < cf.height + 30);
+    for (const b of bits) {
+      b.x += b.vx * devicePixelRatio; 
+      b.y += b.vy * devicePixelRatio; 
+      b.r += b.vr; 
+      b.vx += Math.sin(b.y / 50) * 0.02;
+      cg.save(); 
+      cg.translate(b.x, b.y); 
+      cg.rotate(b.r); 
+      cg.fillStyle = b.c;
+      if (b.heart) { 
+        cg.font = `${b.w * 1.5}px serif`; 
+        cg.fillText('♥', 0, 0); 
+      } else {
+        cg.fillRect(-b.w / 2, -b.h / 2, b.w, b.h * Math.abs(Math.cos(b.r))); 
+      }
+      cg.restore();
+    }
+    raf = bits.length ? requestAnimationFrame(loop) : 0;
+    if (!raf) cg.clearRect(0, 0, cf.width, cf.height);
+  }
+
+  setTimeout(() => confetti(65), 450);
+})();
+</script>
+</body>
+</html>
