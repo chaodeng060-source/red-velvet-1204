@@ -1589,14 +1589,33 @@ body::before {
         });
       }
       const card = document.createElement('canvas');
-      card.width = 720; card.height = 1024;
+      // 信件全文排在蛋糕下面：先按宽度折行，算出要多高再画。
+      const LETTER_FONT = '28px "Songti SC", "Noto Serif CJK SC", serif';
+      const LINE_H = 48, TEXT_W = 552, TEXT_X = 84, INDENT = 56;
+      const measure = document.createElement('canvas').getContext('2d');
+      measure.font = LETTER_FONT;
+      const rows = [];
+      LETTER.forEach((para, i) => {
+        let line = '', first = true;
+        const room = () => TEXT_W - (first && i > 0 ? INDENT : 0);
+        for (const ch of para) {
+          if (measure.measureText(line + ch).width > room() && line) {
+            rows.push({ text: line, indent: first && i > 0 }); line = ''; first = false;
+          }
+          line += ch;
+        }
+        rows.push({ text: line, indent: first && i > 0 });
+      });
+      const letterTop = 870;
+      const H = letterTop + rows.length * LINE_H + 150;
+      card.width = 720; card.height = H;
       const g = card.getContext('2d');
-      const velvet = g.createLinearGradient(0, 0, 720, 1024);
+      const velvet = g.createLinearGradient(0, 0, 720, H);
       velvet.addColorStop(0, '#8c192b'); velvet.addColorStop(1, '#3e0914');
-      g.fillStyle = velvet; g.fillRect(0, 0, 720, 1024);
+      g.fillStyle = velvet; g.fillRect(0, 0, 720, H);
       g.strokeStyle = '#c69c5a'; g.lineWidth = 2;
-      g.strokeRect(28, 28, 664, 968);
-      g.strokeRect(36, 36, 648, 952);
+      g.strokeRect(28, 28, 664, H - 56);
+      g.strokeRect(36, 36, 648, H - 72);
       g.textAlign = 'center'; g.fillStyle = '#efd6ad';
       g.font = '24px Georgia, serif';
       g.fillText('2026.12.04', 360, 96);
@@ -1608,10 +1627,15 @@ body::before {
       g.drawImage(cake, (cake.naturalWidth - side) / 2, (cake.naturalHeight - side) / 2, side, side,
         77, 226, 566, 566);
       g.fillStyle = '#fff5e8';
-      g.font = '34px "Songti SC", "Noto Serif CJK SC", serif';
-      g.fillText(LETTER[1], 360, 886, 552);
-      g.font = '27px Georgia, serif'; g.fillStyle = '#efd6ad';
-      g.fillText('♥', 360, 950);
+      g.font = LETTER_FONT; g.textAlign = 'left';
+      rows.forEach((row, n) => {
+        g.fillText(row.text, TEXT_X + (row.indent ? INDENT : 0), letterTop + n * LINE_H);
+      });
+      g.textAlign = 'right'; g.fillStyle = '#efd6ad';
+      g.fillText(SIGN, TEXT_X + TEXT_W, letterTop + rows.length * LINE_H + 24);
+      g.textAlign = 'center';
+      g.font = '27px Georgia, serif';
+      g.fillText('♥', 360, H - 60);
       $('cardImage').src = card.toDataURL('image/png');
       $('cardResult').hidden = false;
       button.hidden = true;
