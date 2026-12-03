@@ -1265,8 +1265,9 @@ body::before {
   // 第一次点屏幕才开始（浏览器不许自动出声）；生日歌和麦克风在场时自动压低。
   let bgm = null, bgmMuted = false, bgmDucks = 0;
   const BGM_LEVEL = .15;
-  const BGM_CHORDS = [[60, 64, 67, 72], [57, 60, 64, 69], [53, 57, 60, 65], [55, 59, 62, 67]];
-  const BGM_PATTERN = [0, 1, 2, 3, 2, 1, 2, 1];
+  // 全用大调和弦（C–F–G–C），去掉低音长音，音区抬高：低音嗡嗡+小调听着像悬疑片（12/3 朝灯反馈）
+  const BGM_CHORDS = [[72, 76, 79, 84], [72, 77, 81, 84], [71, 74, 79, 83], [72, 76, 79, 84]];
+  const BGM_PATTERN = [0, 1, 2, 3, 2, 1, 2, 3];
   function bgmTarget() { return bgmMuted || bgmDucks > 0 ? 0.0001 : BGM_LEVEL; }
   function bgmFade(seconds) {
     if (!bgm) return;
@@ -1284,24 +1285,26 @@ body::before {
     bus.connect(ctx.destination);
     bgm = { ctx, bus };
     bgmFade(4);
-    const step = .48;
+    const step = .36;
     let next = ctx.currentTime + .15, i = 0;
+    // 八音盒音色：基音 + 一点二倍泛音，起音快、尾巴短
     const note = (midi, at, volume, length) => {
-      const tone = ctx.createOscillator(), env = ctx.createGain();
-      tone.type = 'sine';
-      tone.frequency.value = 440 * 2 ** ((midi - 69) / 12);
-      env.gain.setValueAtTime(.0001, at);
-      env.gain.exponentialRampToValueAtTime(volume, at + .03);
-      env.gain.exponentialRampToValueAtTime(.0001, at + length);
-      tone.connect(env); env.connect(bus);
-      tone.start(at); tone.stop(at + length + .05);
+      for (const [ratio, v] of [[1, volume], [2.01, volume * .28]]) {
+        const tone = ctx.createOscillator(), env = ctx.createGain();
+        tone.type = 'sine';
+        tone.frequency.value = 440 * 2 ** ((midi - 69) / 12) * ratio;
+        env.gain.setValueAtTime(.0001, at);
+        env.gain.exponentialRampToValueAtTime(v, at + .008);
+        env.gain.exponentialRampToValueAtTime(.0001, at + length);
+        tone.connect(env); env.connect(bus);
+        tone.start(at); tone.stop(at + length + .05);
+      }
     };
     const schedule = () => {
       if (ctx.state === 'closed') return clearInterval(bgm.timer);
       while (next < ctx.currentTime + .8) {
         const chord = BGM_CHORDS[Math.floor(i / 8) % BGM_CHORDS.length];
-        note(chord[BGM_PATTERN[i % 8]] + 12, next, .22, 1.8);
-        if (i % 8 === 0) note(chord[0] - 12, next, .16, step * 8);
+        note(chord[BGM_PATTERN[i % 8]], next, .2, .9);
         next += step; i++;
       }
     };
