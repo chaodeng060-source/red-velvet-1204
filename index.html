@@ -893,12 +893,35 @@ body::before {
 .wish-flames i:nth-child(2) { animation-delay: 0.25s; }
 .wish-flames i:nth-child(3) { animation-delay: 0.5s; }
 .wish-flames b {
-  position: absolute; width: 6px; height: 30px; margin: -40px 0 0 -3px;
-  border-left: 2px solid rgba(190, 176, 170, 0.8); border-radius: 50%;
+  position: absolute; width: 10px; height: 25px; margin: -25px 0 0 -5px;
+  border-radius: 55%; transform-origin: 50% 100%;
+  background: radial-gradient(ellipse at 46% 74%, #947b7a 0%, rgba(151, 131, 129, .5) 38%, transparent 73%);
   opacity: 0;
+  --drift: -7px;
 }
 #wishCake.out .wish-flames i { opacity: 0; animation: none; }
-#wishCake.out .wish-flames b { animation: smokeRise 2.4s ease-out forwards; }
+#wishCake.out .wish-flames b { animation: candleTrail 2.1s ease-out both; }
+#wishCake.out .wish-flames b:nth-of-type(2) { --drift: 3px; animation-delay: .07s; }
+#wishCake.out .wish-flames b:nth-of-type(3) { --drift: 9px; animation-delay: .12s; }
+@keyframes candleTrail {
+  0% { opacity: .85; transform: translate(0, 0) scale(.65, 1); }
+  40% { opacity: .65; }
+  100% { opacity: 0; transform: translate(var(--drift), -38px) scale(2.35, 1.45); }
+}
+#wishDim {
+  position: fixed; inset: 0; z-index: 98; pointer-events: none;
+  background: #21080f; opacity: 0;
+}
+#wishDim.on { animation: wishDimming .5s ease-in-out both; }
+@keyframes wishDimming { 0%, 100% { opacity: 0; } 32% { opacity: .32; } }
+.shake-option { margin: 3px auto 0; }
+#shakeBtn[hidden], #micBtn[hidden], #cardBtn[hidden] { display: none; }
+.keepsake { width: min(100%, 285px); margin: 16px auto 0; }
+.keepsake img {
+  display: block; width: min(100%, 235px); height: auto; margin: 12px auto 0;
+  border-radius: 10px; box-shadow: 0 7px 20px rgba(89, 10, 22, .18);
+  -webkit-touch-callout: default;
+}
 .gacha-art { cursor: pointer; pointer-events: auto; width: min(300px, 80vw); height: auto; }
 .gacha-art .knob {
   position: absolute; width: 17%; aspect-ratio: 1; transform: translate(-50%, -50%);
@@ -1033,6 +1056,10 @@ body::before {
 
     <div class="gacha-container" id="gacha"></div>
     <div class="small-desc" id="gachaHint">点扭蛋机上的旋钮，转一下</div>
+    <div class="shake-option" id="shakeOption">
+      <button class="btn ghost" id="shakeBtn" type="button">摇一摇也行</button>
+      <p class="small-desc" id="shakeHint" role="status" hidden>摇一下手机试试</p>
+    </div>
 
     <div id="ticketBox" hidden>
       <div class="ticket-wrapper">
@@ -1082,10 +1109,19 @@ body::before {
       <div id="letterText"></div>
       <div class="sign" id="letterSign"></div>
     </div>
+    <div class="keepsake" id="keepsake" hidden>
+      <button class="btn ghost" id="cardBtn" type="button">生成纪念卡</button>
+      <div id="cardResult" hidden>
+        <img id="cardImage" alt="生日纪念卡" width="720" height="1024">
+        <div class="small-desc">长按图片保存</div>
+      </div>
+      <p class="small-desc" id="cardError" role="status" hidden>纪念卡暂时没生成，再点一下试试。</p>
+    </div>
   </div>
 </div>
 
 <!-- 撒花 Canvas -->
+<div id="wishDim" aria-hidden="true"></div>
 <canvas id="confetti"></canvas>
 
 <script>
@@ -1182,7 +1218,7 @@ body::before {
   }
 
   // 3. 弹窗打开/关闭控制
-  let micStream = null;
+  let mic = null;
   const open = (id) => {
     $(id).classList.add('on');
     if (history.state?.sheet !== id) history.pushState({ sheet: id }, '');
@@ -1190,6 +1226,7 @@ body::before {
   const close = (wrap, fromHistory = false) => {
     if (!wrap.classList.contains('on')) return;
     wrap.classList.remove('on'); stopMic();
+    if (wrap.id === 'wish') stopCeremony();
     if (!fromHistory && history.state?.sheet) history.back();
   };
   addEventListener('popstate', () => {
@@ -1206,6 +1243,63 @@ body::before {
   const markDone = (id) => document.querySelector(`.menu-card[data-open="${id}"]`).classList.add('done');
 
   // 4. 许愿逻辑 (吹蜡烛 / 麦克风)
+  let audio = null, music = null, ceremonyTimer = 0;
+  function unlockAudio() {
+    try {
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (!AC) return null;
+      if (!audio || audio.state === 'closed') audio = new AC();
+      if (audio.state !== 'running') audio.resume().catch(() => {});
+      return audio;
+    } catch { return null; }
+  }
+
+  function playBirthday(ctx) {
+    if (!ctx || ctx.state !== 'running') return;
+    const melody = [
+      [67,.5], [67,.5], [69,1], [67,1], [72,1], [71,2],
+      [67,.5], [67,.5], [69,1], [67,1], [74,1], [72,2],
+      [67,.5], [67,.5], [79,1], [76,1], [72,1], [71,1], [69,2],
+      [77,.5], [77,.5], [76,1], [72,1], [74,1], [72,2.5],
+    ];
+    try {
+      const bus = ctx.createGain();
+      music = bus;
+      bus.gain.value = .48;
+      bus.connect(ctx.destination);
+      let at = ctx.currentTime + .02;
+      for (const [i, [note, beats]] of melody.entries()) {
+        const length = i === melody.length - 1 ? .82 : .44;
+        for (const [ratio, volume] of [[1, .19], [2.01, .055]]) {
+          const tone = ctx.createOscillator(), envelope = ctx.createGain();
+          tone.type = 'sine';
+          tone.frequency.value = 440 * 2 ** ((note - 69) / 12) * ratio;
+          envelope.gain.setValueAtTime(.001, at);
+          envelope.gain.exponentialRampToValueAtTime(volume, at + .012);
+          envelope.gain.exponentialRampToValueAtTime(.001, at + length);
+          tone.connect(envelope);
+          envelope.connect(bus);
+          if (i === melody.length - 1 && ratio === 1) {
+            tone.onended = () => {
+              if (music === bus) { bus.disconnect(); music = null; }
+            };
+          }
+          tone.start(at);
+          tone.stop(at + length + .025);
+        }
+        at += beats * .35;
+      }
+    } catch {
+      if (music) { music.disconnect(); music = null; }
+    }
+  }
+
+  function stopCeremony() {
+    clearTimeout(ceremonyTimer);
+    $('wishDim').classList.remove('on');
+    if (music) { music.disconnect(); music = null; }
+  }
+
   function blowOut() {
     const cake = $('wishCake');
     if (cake.classList.contains('out')) return;
@@ -1214,55 +1308,72 @@ body::before {
     $('wishStep').hidden = true; 
     $('wishAfter').hidden = false; 
     $('wishTitle').textContent = '愿望收到了';
-    stopMic(); 
-    confetti(); 
+    stopMic();
+    if (!reduce) $('wishDim').classList.add('on');
+    ceremonyTimer = setTimeout(() => {
+      $('wishDim').classList.remove('on');
+      playBirthday(audio);
+      ceremonyTimer = setTimeout(() => confetti(), 140);
+    }, 500);
     markDone('wish');
   }
-  $('blowBtn').addEventListener('click', blowOut);
+  $('blowBtn').addEventListener('click', () => {
+    unlockAudio();
+    blowOut();
+  });
   $('relight').addEventListener('click', () => {
+    stopCeremony();
     $('wishCake').classList.remove('out'); 
     $('hero').classList.remove('out'); $('candleGlow').classList.remove('out');
     $('wishStep').hidden = false; 
     $('wishAfter').hidden = true; 
     $('wishTitle').textContent = '闭上眼，许一个愿';
   });
-  function stopMic() { 
-    if (micStream) { 
-      micStream.getTracks().forEach((t) => t.stop()); 
-      micStream = null; 
-      $('micBtn').textContent = '用麦克风真的吹'; 
-    } 
+  function stopMic() {
+    if (!mic) return;
+    mic.stream?.getTracks().forEach((track) => track.stop());
+    mic.source?.disconnect();
+    mic = null;
+    const btn = $('micBtn');
+    btn.textContent = '用麦克风真的吹';
+    btn.style.background = '';
   }
   // 麦克风用不了就悄悄收起按钮，不给收礼物的人看报错
   const micUnavailable = () => {
-    micStream = null;
+    stopMic();
     $('micBtn').hidden = true;
     document.querySelector('#wishStep .small-desc').textContent = '想好了，点下面吹蜡烛';
   };
   if (!navigator.mediaDevices?.getUserMedia) micUnavailable();
   $('micBtn').addEventListener('click', async () => {
-    if (micStream) return stopMic();
+    if (mic) return stopMic();
     const btn = $('micBtn');
     // AudioContext 必须在点击当下同步建好，等授权回来再建会被浏览器挂起，听到的全是静音
-    const AC = window.AudioContext || window.webkitAudioContext;
-    if (!AC) return micUnavailable();
-    const ctx = new AC();
-    ctx.resume?.();
+    const ctx = unlockAudio();
+    if (!ctx) return micUnavailable();
+    const capture = { stream: null, source: null };
+    mic = capture;
     try {
       // 关掉降噪和自动增益：手机会把「呼——」当噪音滤掉
-      micStream = await navigator.mediaDevices.getUserMedia({
+      capture.stream = await navigator.mediaDevices.getUserMedia({
         audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
       });
+      if (mic !== capture) {
+        capture.stream.getTracks().forEach((track) => track.stop());
+        return;
+      }
       if (ctx.state !== 'running') await ctx.resume();
+      if (mic !== capture) return;
       btn.textContent = '在听……对着手机吹一口气';
       const an = ctx.createAnalyser();
       an.fftSize = 1024;
-      ctx.createMediaStreamSource(micStream).connect(an);
+      capture.source = ctx.createMediaStreamSource(capture.stream);
+      capture.source.connect(an);
       const buf = new Uint8Array(an.fftSize);
       const t0 = performance.now();
       let base = 0, n = 0, loud = 0;
       const tick = () => {
-        if (!micStream) { ctx.close(); btn.style.background = ''; return; }
+        if (mic !== capture) return;
         an.getByteTimeDomainData(buf);
         let s = 0;
         for (const v of buf) s += ((v - 128) / 128) ** 2;
@@ -1274,13 +1385,12 @@ body::before {
         const pct = Math.min(100, Math.round((rms / need) * 60));
         btn.style.background = `linear-gradient(90deg, rgba(140,25,43,.22) ${pct}%, transparent ${pct}%)`;
         loud = rms > need ? loud + 1 : Math.max(0, loud - 1);
-        if (loud > 10) { ctx.close(); btn.style.background = ''; blowOut(); return; }
+        if (loud > 10) { blowOut(); return; }
         requestAnimationFrame(tick);
       };
       tick();
     } catch {
-      ctx.close();
-      micUnavailable();
+      if (mic === capture) micUnavailable();
     }
   });
 
@@ -1304,6 +1414,7 @@ body::before {
       $('prize').textContent = PRIZES[Math.floor(Math.random() * PRIZES.length)];
       $('gacha').hidden = true; 
       $('gachaHint').hidden = true; 
+      $('shakeOption').hidden = true;
       $('ticketBox').hidden = false;
       paintScratch();
     }, 950);
@@ -1314,7 +1425,54 @@ body::before {
     $('cap').classList.remove('drop');
     $('gacha').hidden = false; 
     $('gachaHint').hidden = false; 
+    $('shakeOption').hidden = false;
     $('ticketBox').hidden = true;
+  });
+
+  let lastShake = -Infinity;
+  function shake(event) {
+    if (!$('dream').classList.contains('on') || $('gacha').hidden || $('knob').classList.contains('spin')) return;
+    const length = (a) => a && [a.x, a.y, a.z].every(Number.isFinite) ? Math.hypot(a.x, a.y, a.z) : null;
+    const linear = length(event.acceleration), total = length(event.accelerationIncludingGravity);
+    const strength = linear ?? (total === null ? 0 : Math.abs(total - 9.81));
+    const now = performance.now();
+    if (strength < 13 || now - lastShake < 1200) return;
+    lastShake = now;
+    pull();
+  }
+
+  let tiltX = 0, tiltY = 0, targetX = 0, targetY = 0;
+  const orientation = window.DeviceOrientationEvent;
+  const motion = window.DeviceMotionEvent;
+  const tilt = (event) => {
+    if (!Number.isFinite(event.gamma) || !Number.isFinite(event.beta)) return;
+    targetX = Math.max(-1, Math.min(1, event.gamma / 38));
+    targetY = Math.max(-1, Math.min(1, event.beta / 65));
+  };
+  if (!reduce && orientation && typeof orientation.requestPermission !== 'function') {
+    addEventListener('deviceorientation', tilt, { passive: true });
+  }
+  const shakeBtn = $('shakeBtn');
+  if (!motion) shakeBtn.hidden = true;
+  shakeBtn.addEventListener('click', async () => {
+    shakeBtn.disabled = true;
+    const requestSensor = async (sensor) => {
+      if (!sensor) return false;
+      try {
+        return typeof sensor.requestPermission !== 'function' || await sensor.requestPermission() === 'granted';
+      } catch { return false; }
+    };
+    // 两项权限都在这次点击里发起，不能等第一项回调后再请求第二项。
+    const shakePermission = requestSensor(motion);
+    const tiltPermission = !reduce && typeof orientation?.requestPermission === 'function'
+      ? requestSensor(orientation) : false;
+    const [canShake, canTilt] = await Promise.all([shakePermission, tiltPermission]);
+    shakeBtn.hidden = true;
+    if (canShake) {
+      addEventListener('devicemotion', shake, { passive: true });
+      $('shakeHint').hidden = false;
+    }
+    if (canTilt) addEventListener('deviceorientation', tilt, { passive: true });
   });
 
   // 6. 刮刮乐画布
@@ -1388,6 +1546,7 @@ body::before {
           if (out.lastChild) out.lastChild.classList.remove('caret'); 
           $('letterSign').textContent = SIGN; 
           markDone('love'); 
+          $('keepsake').hidden = false;
           return; 
         }
         let line = out.children[p];
@@ -1408,6 +1567,52 @@ body::before {
       };
       type();
     }, 750);
+  });
+
+  $('cardBtn').addEventListener('click', async () => {
+    const button = $('cardBtn');
+    button.disabled = true;
+    $('cardError').hidden = true;
+    try {
+      const cake = document.querySelector('#wishCake img');
+      if (!cake.complete) {
+        await new Promise((resolve, reject) => {
+          cake.addEventListener('load', resolve, { once: true });
+          cake.addEventListener('error', reject, { once: true });
+        });
+      }
+      const card = document.createElement('canvas');
+      card.width = 720; card.height = 1024;
+      const g = card.getContext('2d');
+      const velvet = g.createLinearGradient(0, 0, 720, 1024);
+      velvet.addColorStop(0, '#8c192b'); velvet.addColorStop(1, '#3e0914');
+      g.fillStyle = velvet; g.fillRect(0, 0, 720, 1024);
+      g.strokeStyle = '#c69c5a'; g.lineWidth = 2;
+      g.strokeRect(28, 28, 664, 968);
+      g.strokeRect(36, 36, 648, 952);
+      g.textAlign = 'center'; g.fillStyle = '#efd6ad';
+      g.font = '24px Georgia, serif';
+      g.fillText('2026.12.04', 360, 96);
+      g.font = 'bold 39px "Songti SC", "Noto Serif CJK SC", serif';
+      g.fillStyle = '#fff5e8';
+      g.fillText(NAME, 360, 162, 560);
+      const side = Math.min(cake.naturalWidth, cake.naturalHeight);
+      g.fillStyle = '#e7c696'; g.fillRect(73, 222, 574, 574);
+      g.drawImage(cake, (cake.naturalWidth - side) / 2, (cake.naturalHeight - side) / 2, side, side,
+        77, 226, 566, 566);
+      g.fillStyle = '#fff5e8';
+      g.font = '34px "Songti SC", "Noto Serif CJK SC", serif';
+      g.fillText(LETTER[1], 360, 886, 552);
+      g.font = '27px Georgia, serif'; g.fillStyle = '#efd6ad';
+      g.fillText('♥', 360, 950);
+      $('cardImage').src = card.toDataURL('image/png');
+      $('cardResult').hidden = false;
+      button.hidden = true;
+    } catch {
+      $('cardError').hidden = false;
+    } finally {
+      button.disabled = false;
+    }
   });
 
   // 8. 庆祝撒花 (Confetti)
@@ -1440,7 +1645,11 @@ body::before {
   function loop() {
     cg.clearRect(0, 0, cf.width, cf.height);
     bits = bits.filter((b) => b.y < cf.height + 30);
+    tiltX += (targetX - tiltX) * .07;
+    tiltY += (targetY - tiltY) * .07;
     for (const b of bits) {
+      if (Math.abs(tiltX) > .001) b.vx = Math.max(-2.5, Math.min(2.5, b.vx + tiltX * .035));
+      if (Math.abs(tiltY) > .001) b.vy = Math.max(1.5, Math.min(5.8, b.vy + tiltY * .016));
       b.x += b.vx * devicePixelRatio; 
       b.y += b.vy * devicePixelRatio; 
       b.r += b.vr; 
@@ -1467,7 +1676,7 @@ body::before {
   const openParty = () => {
     if (opened) return;
     opened = true;
-    setTimeout(() => confetti(65), 350);
+    setTimeout(() => { if (!$('wish').classList.contains('on')) confetti(65); }, 350);
     new Image().src = 'wish-cake.jpg';
     new Image().src = 'gacha.jpg';
   };
