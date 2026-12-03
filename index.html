@@ -1436,7 +1436,7 @@ body::before {
     const linear = length(event.acceleration), total = length(event.accelerationIncludingGravity);
     const strength = linear ?? (total === null ? 0 : Math.abs(total - 9.81));
     const now = performance.now();
-    if (strength < 13 || now - lastShake < 1200) return;
+    if (strength < 8 || now - lastShake < 1200) return;
     lastShake = now;
     pull();
   }
@@ -1454,6 +1454,13 @@ body::before {
   }
   const shakeBtn = $('shakeBtn');
   if (!motion) shakeBtn.hidden = true;
+  // 安卓/微信不需要授权：页面一打开就听摇晃，按钮换成提示，不用先点。
+  // 只有苹果（有 requestPermission）才必须点按钮授权。
+  if (motion && typeof motion.requestPermission !== 'function') {
+    addEventListener('devicemotion', shake, { passive: true });
+    shakeBtn.hidden = true;
+    $('shakeHint').hidden = false;
+  }
   shakeBtn.addEventListener('click', async () => {
     shakeBtn.disabled = true;
     const requestSensor = async (sensor) => {
