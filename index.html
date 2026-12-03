@@ -740,6 +740,16 @@ main.cafe-scene.art {
 @supports not (height: 100svh) {
   main.cafe-scene.art { width: min(100vw, 430px, calc(100vh * 768 / 1376)); }
 }
+/* 手机屏比插画更细长（微信里尤其明显）：按高度铺满，左右各裁一点，上下不再留灰边和深色边 */
+@media (max-aspect-ratio: 768/1376) {
+  main.cafe-scene.art { width: max(100vw, calc(100svh * 768 / 1376)); flex: none; }
+  html, body { overflow: hidden; }
+}
+@supports not (height: 100svh) {
+  @media (max-aspect-ratio: 768/1376) {
+    main.cafe-scene.art { width: max(100vw, calc(100vh * 768 / 1376)); }
+  }
+}
 body { display: flex; align-items: center; justify-content: center; min-height: 100%; background: transparent; }
 body::before {
   content: ""; position: fixed; inset: -60px; z-index: -1;
